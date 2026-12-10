@@ -18,8 +18,11 @@ def apply_stateful_spanning(
     for s in sessions:
         scheduled_map[s.taskId] = scheduled_map.get(s.taskId, 0) + s.duration
 
-    target_tz = (current_time.tzinfo if current_time else None) or resolve_timezone()
-    now_dt = current_time or datetime.now().astimezone(target_tz)
+    target_tz = (current_time.tzinfo if current_time and current_time.tzinfo else None) or resolve_timezone()
+    if current_time is not None:
+        now_dt = current_time.replace(tzinfo=target_tz) if current_time.tzinfo is None else current_time
+    else:
+        now_dt = datetime.now().astimezone(target_tz)
 
     updated_tasks: List[Task] = []
     for task in raw_tasks:
